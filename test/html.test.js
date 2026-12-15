@@ -95,3 +95,28 @@ test('タブとパネルが id で結ばれている（role・aria-controls・ar
     assert.ok(new RegExp(`<section id="panel-${panelKey}" class="panel[^"]*" role="tabpanel" aria-labelledby="tab-${panelKey}"`).test(html), panelKey);
   }
 });
+
+test('自動配色を保存せず、手動選択は保存に失敗しても維持する', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const js = read('script.js');
+  let theme, change, toggle;
+  const writes = [];
+  const ctx = {
+    storage: { get: () => null, set: (...args) => { writes.push(args); return false; } },
+    document: {
+      getElementById: () => ({ addEventListener: (_, fn) => { toggle = fn; } }),
+      documentElement: { getAttribute: () => theme, setAttribute: (_, value) => { theme = value; } },
+    },
+    window: { matchMedia: () => ({ matches: true, addEventListener: (_, fn) => { change = fn; } }) },
+  };
+  runInNewContext(js.slice(js.indexOf('const themeToggle'), js.indexOf('// ---------- Init ----------')), ctx);
+  ctx.initTheme();
+  assert.equal(theme, 'light');
+  change({ matches: false });
+  assert.equal(theme, 'dark');
+  assert.deepEqual(writes, []);
+  toggle();
+  change({ matches: false });
+  assert.equal(theme, 'light');
+  assert.deepEqual(writes, [['leetforge.theme', 'light']]);
+});

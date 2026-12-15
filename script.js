@@ -20,7 +20,14 @@ const storage = {
     try { return localStorage.getItem(key); } catch { this.available = false; return null; }
   },
   set(key, value) {
-    try { localStorage.setItem(key, value); return true; } catch { this.available = false; return false; }
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      this.available = false;
+      showNotice(t('notice.noStorage'));
+      return false;
+    }
   }
 };
 
@@ -677,6 +684,7 @@ optDiffView.addEventListener('change', () => {
 // ---------- Theme Toggle ----------
 const themeToggle = document.getElementById('theme-toggle');
 const THEME_KEY = 'leetforge.theme';
+let manualTheme = false;
 
 function detectSystemTheme() {
   if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
@@ -691,32 +699,28 @@ function setTheme(theme) {
   } else {
     document.documentElement.setAttribute('data-theme', 'dark');
   }
-  storage.set(THEME_KEY, theme);
 }
 
 function toggleTheme() {
   const currentTheme = document.documentElement.getAttribute('data-theme');
   const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+  manualTheme = true;
   setTheme(newTheme);
+  storage.set(THEME_KEY, newTheme);
 }
 
 function initTheme() {
   // Check localStorage first
   const savedTheme = storage.get(THEME_KEY);
-  if (savedTheme) {
-    setTheme(savedTheme);
-  } else {
-    // Use system preference
-    const systemTheme = detectSystemTheme();
-    setTheme(systemTheme);
-  }
+  manualTheme = savedTheme === 'light' || savedTheme === 'dark';
+  setTheme(manualTheme ? savedTheme : detectSystemTheme());
 }
 
 // Listen for system theme changes
 if (window.matchMedia) {
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
     // Only auto-switch if user hasn't manually set a preference
-    if (!storage.get(THEME_KEY)) {
+    if (!manualTheme) {
       setTheme(e.matches ? 'light' : 'dark');
     }
   });
@@ -778,8 +782,9 @@ function applyLanguage(lang) {
 
 langToggle.addEventListener('click', () => {
   const next = globalThis.LFMessages.getLanguage() === 'ja' ? 'en' : 'ja';
-  globalThis.LFI18n.save(next);
+  const saved = globalThis.LFI18n.save(next);
   applyLanguage(next);
+  if (!saved) showNotice(t('notice.noStorage'));
 });
 
 // ---------- Tabs ----------

@@ -18,7 +18,7 @@
     'ui.tabGuide': '座学',
     'ui.footerPre': '🔗 GitHubリポジトリーはこちら（',
     'ui.footerPost': '）',
-    'notice.noStorage': 'ブラウザーの保存領域が使えないため、対応表とオプションはこのページを閉じると消えます。',
+    'notice.noStorage': 'ブラウザーの保存領域を利用できません。閉じたり再読み込みしたりすると、変更した設定や対応表が失われることがあります。',
     // コンバート
     'conv.inputTitle': '入力テキスト',
     'conv.clear': 'クリア',
@@ -201,7 +201,7 @@
     'ui.tabGuide': 'Learn',
     'ui.footerPre': '🔗 GitHub repository: (',
     'ui.footerPost': ')',
-    'notice.noStorage': 'Browser storage is unavailable, so the mapping and options will be lost when you close this page.',
+    'notice.noStorage': 'Browser storage is unavailable. Changes to settings or the mapping may be lost when you close or reload this page.',
     'conv.inputTitle': 'Input',
     'conv.clear': 'Clear',
     'conv.clearTitle': 'Clear the input',
