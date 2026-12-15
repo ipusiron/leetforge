@@ -28,8 +28,10 @@
   function save(lang) {
     try {
       root.localStorage.setItem(KEY, lang);
+      return true;
     } catch (e) {
       // 保存できなくても切り替えは効く
+      return false;
     }
   }
 
